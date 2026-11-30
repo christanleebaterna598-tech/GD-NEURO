@@ -5,7 +5,7 @@
   },
   "id": "christan.gd-neuro",
   "name": "GD-NEURO",
-  "version": "v1.0.0",
+  "version": "v0.3.0",
   "developer": "Christan",
-  "description": "First telemetry release: observes player position and deaths. Level scanning and click guidance are planned, not yet implemented."
+  "description": "Experimental level-object scanner and live player telemetry. Coach guidance is preliminary; precise click timing is not yet available."
 }
