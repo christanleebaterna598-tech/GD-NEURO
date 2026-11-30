@@ -332,10 +332,10 @@ class $modify(NeuroMenuLayer, MenuLayer) {
 
         // Short text keeps the OK button visible on small Android screens.
         auto message = fmt::format(
-            "Trajectory coach: {}\\n"
-            "Mode: {}\\n"
-            "Prediction horizon: ~0.4 seconds\\n"
-            "Visual guide only; no automatic jumping.\\n"
+            "Trajectory coach: {}\n"
+            "Mode: {}\n"
+            "Prediction horizon: ~0.4 seconds\n"
+            "Visual guide only; no automatic jumping.\n"
             "Tap NEURO again to toggle.",
             status,
             mode
