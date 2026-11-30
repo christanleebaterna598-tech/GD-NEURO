@@ -81,7 +81,7 @@ class $modify(NeuroMenuLayer, MenuLayer) {
         menu->addChild(button);
         menu->updateLayout();
 
-        log::info("GD-NEURO live observer loaded. Known Q-states: {}",
+        log::info("GD-NEURO v1.0.0 telemetry observer loaded. Known Q-states: {}",
             g_brain.knownStates());
 
         return true;
@@ -89,13 +89,18 @@ class $modify(NeuroMenuLayer, MenuLayer) {
 
     void onNeuroPressed(CCObject*) {
         auto message = fmt::format(
-            "GD-NEURO v0.2.0\n\n"
-            "Learning core: READY\n"
-            "Live observations: {}\n"
-            "Level attempts observed: {}\n"
+            "GD-NEURO v1.0.0\n\n"
+            "LIVE TELEMETRY: ACTIVE\n"
+            "Frame observations: {}\n"
+            "PlayLayer entries observed: {}\n"
             "Deaths observed: {}\n"
             "Last player position: x={:.1f}, y={:.1f}\n\n"
-            "Live observation is connected. Automatic jump control and learning from gameplay are not enabled yet.",
+            "NOT YET IMPLEMENTED:\n"
+            "- Reading and scanning level obstacles\n"
+            "- Predicting trajectory\n"
+            "- CLICK NOW / WAIT guidance\n"
+            "- Learning from completed attempts\n\n"
+            "This release observes gameplay; it does not control the player.",
             g_live.observations,
             g_live.attempts,
             g_live.deaths,
