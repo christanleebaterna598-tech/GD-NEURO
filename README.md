@@ -2,14 +2,19 @@
 
 An experimental Geometry Dash learning-AI mod for Geode.
 
-## Current milestone: v0.1.0
+## Current milestone: v0.3.0
 
-- Geode mod project scaffold targeting Geometry Dash 2.2081.
-- Android64 cloud-build workflow planned.
-- A small tabular Q-learning core (wait/jump actions).
+- Geode 5.11.2 / Geometry Dash Android 2.2081 / Android64
+- Cube-only, no-input trajectory prediction (~0.4 s / 96 physics ticks)
+- Lightweight visual polyline overlay with session ON/OFF toggle
+- Cached prediction invalidated on relevant physics state changes
+- Live player telemetry (position, velocity, deaths, PlayLayer entries)
+- Level-object scanner removed
+- Brain (tabular Q-learning core) present but completely dormant
+- No automatic jumping or input injection
 
-**Important:** This is not yet an autonomous Geometry Dash player. It does not currently read live gameplay, press jump, or learn from deaths. Those integrations are future milestones.
+**Important:** The trajectory is a free-fall approximation using live gravity fields. It does not simulate collisions, slopes, pads, orbs, portals or moving objects. It is a practice visual aid only.
 
 ## Build
 
-The Android64 package will be built with GitHub Actions after the project workflow is configured and verified.
+Android64 package is built via the existing GitHub Actions workflow.
