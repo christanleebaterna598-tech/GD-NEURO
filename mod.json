@@ -5,7 +5,7 @@
   },
   "id": "christan.gd-neuro",
   "name": "GD-NEURO",
-  "version": "v0.1.0",
+  "version": "v0.2.0",
   "developer": "Christan",
-  "description": "Experimental learning-AI foundation for Geometry Dash."
+  "description": "Live player telemetry and experimental learning-AI foundation for Geometry Dash."
 }
