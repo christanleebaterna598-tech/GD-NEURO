@@ -1,12 +1,52 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
+#include <Geode/modify/PlayLayer.hpp>
 #include "Brain.hpp"
 
 using namespace geode::prelude;
 
 namespace {
     gdneuro::Brain g_brain;
+
+    struct LiveTelemetry {
+        std::uint64_t observations = 0;
+        std::uint32_t attempts = 0;
+        std::uint32_t deaths = 0;
+        float playerX = 0.f;
+        float playerY = 0.f;
+        bool deathCounted = false;
+        PlayLayer* currentLayer = nullptr;
+    };
+
+    LiveTelemetry g_live;
 }
+
+class $modify(NeuroPlayLayer, PlayLayer) {
+    void update(float dt) {
+        PlayLayer::update(dt);
+
+        if (g_live.currentLayer != this) {
+            g_live.currentLayer = this;
+            g_live.attempts++;
+            g_live.deathCounted = false;
+            log::info("GD-NEURO: level observation started (attempt {}).", g_live.attempts);
+        }
+
+        auto player = m_player1;
+        if (!player) return;
+
+        g_live.observations++;
+        g_live.playerX = player->getPositionX();
+        g_live.playerY = player->getPositionY();
+
+        if (player->m_isDead && !g_live.deathCounted) {
+            g_live.deaths++;
+            g_live.deathCounted = true;
+            log::info("GD-NEURO: player death observed at x={:.1f}, y={:.1f}.",
+                g_live.playerX, g_live.playerY);
+        }
+    }
+};
 
 class $modify(NeuroMenuLayer, MenuLayer) {
     bool init() {
@@ -41,7 +81,7 @@ class $modify(NeuroMenuLayer, MenuLayer) {
         menu->addChild(button);
         menu->updateLayout();
 
-        log::info("GD-NEURO prototype loaded. Known Q-states: {}",
+        log::info("GD-NEURO live observer loaded. Known Q-states: {}",
             g_brain.knownStates());
 
         return true;
@@ -49,13 +89,18 @@ class $modify(NeuroMenuLayer, MenuLayer) {
 
     void onNeuroPressed(CCObject*) {
         auto message = fmt::format(
-            "GD-NEURO v0.1.0 is loaded.\n\n"
+            "GD-NEURO v0.2.0\n\n"
             "Learning core: READY\n"
-            "Known states: {}\n"
-            "Exploration: {:.0f}%\n\n"
-            "Live gameplay observation and jump control are not connected yet.",
-            g_brain.knownStates(),
-            g_brain.explorationRate() * 100.f
+            "Live observations: {}\n"
+            "Level attempts observed: {}\n"
+            "Deaths observed: {}\n"
+            "Last player position: x={:.1f}, y={:.1f}\n\n"
+            "Live observation is connected. Automatic jump control and learning from gameplay are not enabled yet.",
+            g_live.observations,
+            g_live.attempts,
+            g_live.deaths,
+            g_live.playerX,
+            g_live.playerY
         );
 
         FLAlertLayer::create("GD-NEURO", message, "OK")->show();
