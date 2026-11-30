@@ -5,7 +5,7 @@
   },
   "id": "christan.gd-neuro",
   "name": "GD-NEURO",
-  "version": "v0.2.0",
+  "version": "v1.0.0",
   "developer": "Christan",
-  "description": "Live player telemetry and experimental learning-AI foundation for Geometry Dash."
+  "description": "First telemetry release: observes player position and deaths. Level scanning and click guidance are planned, not yet implemented."
 }
