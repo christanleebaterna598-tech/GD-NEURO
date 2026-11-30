@@ -288,25 +288,34 @@ class $modify(NeuroMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
 
-        auto* menu = this->getChildByID("bottom-menu");
-        if (!menu) {
-            log::warn("GD-NEURO: bottom-menu was not found.");
+        // Independent overlay menu avoids relying on bottom-menu layout,
+        // which can hide or clip controls on smaller Android screens.
+        auto* label = CCLabelBMFont::create("NEURO", "goldFont.fnt");
+        if (!label) {
+            log::warn("GD-NEURO: could not create the NEURO label.");
             return true;
         }
-
-        auto* label = CCLabelBMFont::create("NEURO", "goldFont.fnt");
-        if (!label) return true;
 
         auto* button = CCMenuItemSpriteExtra::create(
             label, this, menu_selector(NeuroMenuLayer::onNeuroPressed)
         );
-        if (!button) return true;
+        if (!button) {
+            log::warn("GD-NEURO: could not create the NEURO button.");
+            return true;
+        }
 
+        auto* overlayMenu = cocos2d::CCMenu::create();
+        if (!overlayMenu) return true;
+
+        auto const winSize = cocos2d::CCDirector::sharedDirector()->getWinSize();
+        overlayMenu->setPosition({0.f, 0.f});
+        button->setScale(0.85f);
+        button->setPosition({winSize.width - 48.f, winSize.height - 32.f});
         button->setID("gd-neuro-button"_spr);
-        menu->addChild(button);
-        menu->updateLayout();
+        overlayMenu->addChild(button);
+        this->addChild(overlayMenu, 10000);
 
-        log::info("GD-NEURO v0.3.0 loaded. Cube trajectory coach ready (Brain dormant).");
+        log::info("GD-NEURO v0.3.0 loaded. Mobile overlay button ready.");
         return true;
     }
 
@@ -319,45 +328,19 @@ class $modify(NeuroMenuLayer, MenuLayer) {
         }
 
         const char* status = g_traj.enabled ? "ON" : "OFF";
-        const char* mode   = g_live.isCube ? "Cube" : "Non-Cube (prediction idle)";
-        const char* cache  = g_traj.valid
-            ? (g_traj.points.empty() ? "valid (empty/grounded)" : "valid")
-            : "invalid";
+        const char* mode = g_live.isCube ? "Cube" : "Not currently in Cube mode";
 
+        // Short text keeps the OK button visible on small Android screens.
         auto message = fmt::format(
-            "GD-NEURO v0.3.0 – Trajectory Coach\n\n"
-            "Trajectory: {}\n"
-            "Mode: {}\n"
-            "Cache: {}\n"
-            "Horizon: {} ticks (~{:.2f} s)\n\n"
-            "LIVE TELEMETRY\n"
-            "Frame observations: {}\n"
-            "PlayLayer entries: {}\n"
-            "Deaths observed: {}\n"
-            "Player: x={:.1f}, y={:.1f}, yVel={:.2f}\n\n"
-            "LIMITATIONS\n"
-            "• Cube + airborne free-fall approximation only\n"
-            "• Grounded Cube caches empty path (no floor clip)\n"
-            "• Uses live m_gravity / m_gravityMod / flip\n"
-            "• Gravity integration is an unverified simplification\n"
-            "• No collision, slopes, pads, orbs, portals\n"
-            "• Horizontal speed measured from real dt + cached\n"
-            "• Visual aid only – zero input injection\n"
-            "• Brain remains completely dormant\n\n"
-            "Tap NEURO again to toggle the overlay.",
+            "Trajectory coach: {}\\n"
+            "Mode: {}\\n"
+            "Prediction horizon: ~0.4 seconds\\n"
+            "Visual guide only; no automatic jumping.\\n"
+            "Tap NEURO again to toggle.",
             status,
-            mode,
-            cache,
-            kHorizonTicks,
-            kHorizonTicks / kPhysicsHz,
-            g_live.observations,
-            g_live.playLayerEntries,
-            g_live.deaths,
-            g_live.playerX,
-            g_live.playerY,
-            g_live.yVelocity
+            mode
         );
 
-        FLAlertLayer::create("GD-NEURO COACH", message, "OK")->show();
+        FLAlertLayer::create("GD-NEURO", message, "OK")->show();
     }
 };
